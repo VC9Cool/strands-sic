@@ -1,0 +1,11 @@
+Local Anvil 31337 | DeployLocal | MockUSDC | units = 0.000001
+Reader | sic_config, sic_list_tasks, sic_quote, sic_read_task
+Quote  | amount 731299 | protocol 3656 | worker 727643
+Guard  | 750001 refused above 750000 limit | no task created
+Buyer  | posted #1 | open | locked 731299
+Worker | claimed | assigned to the analyst
+Worker | submitted {"median_ms":20,"used":5}
+Guard  | extra trailing space rejected | funds still locked
+Buyer  | accepted | exact bytes, answer and TaskAccepted event verified
+Paid   | buyer -731299 | worker +727643 | fees +3656 | locked 0
+Expiry | assigned #2 | no result | refunded 120003 | additional fees 0

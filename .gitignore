@@ -1,0 +1,8 @@
+.lab/
+.venv/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+node_modules/
+.env
+.env.*
