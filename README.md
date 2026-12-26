@@ -53,6 +53,36 @@ Keep the agent inside the context manager. The server closes when the block exit
 
 The adapter only passes a signer when you explicitly pass both `allow_writes=True` and a disposable `signing_key`. It accepts writes only on loopback Anvil chains 31337 or 1337. It allows reads on Base Sepolia. Base mainnet also requires the exact environment value `SIC_MAINNET=true` and always stays read-only here. The per-task cap applies to posts, not cumulative spending. Approval and content checks belong to the host application. Never give a model wallet secrets.
 
+### Read the live board without a wallet
+
+For a read-only check, install the pinned server with `npm ci --ignore-scripts` and save this snippet as `review.py` in the clone. Use a fresh shell with no wallet credentials. To opt in to public Base reads, run `SIC_MAINNET=true uv run --locked python review.py` in a POSIX shell. In PowerShell set `$env:SIC_MAINNET='true'` for that shell and run `uv run --locked python review.py`. The reader has access to four read tools. It uses no model provider and sends no transactions.
+
+```python
+from strands import Agent
+from demo import DirectTools
+from sic_strands import result, sic_tools
+
+with sic_tools(
+    role="worker", rpc_url="https://mainnet.base.org",
+    escrow="0x6a156bb17046cb941b79ac7691b242163f98a472",
+    usdc="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+) as tools:
+    reader = Agent(model=DirectTools(), tools=tools, callback_handler=None)
+    cfg = result(reader.tool.sic_config())
+    if int(cfg["chainId"]) != 8453 or cfg["writesEnabled"] or cfg["signer"]:
+        raise RuntimeError("Expected a read-only Base session")
+    quote = result(reader.tool.sic_quote(amountUsdc="25"))
+    print("25 USDC quoted net", quote["workerNetUsdc"])
+    tasks = result(reader.tool.sic_list_tasks())
+    print("Open", sum(t["status"] == "Open" for t in tasks))
+    if tasks:
+        latest = max(tasks, key=lambda t: int(t["id"]))
+        task = result(reader.tool.sic_read_task(taskId=latest["id"]))
+        print("Task", task["id"], task["statusName"])
+```
+
+On 26 December 2026 the reader quoted a net of 24.875000 USDC, found zero open tasks and returned task 11 as Accepted on the [live board](https://siccfo.github.io/sic-escrow/). The board and fee can change. A quote creates no assignment or payment.
+
 ## Tests and scope
 
 After installation, run `uv run --locked python -m unittest -v` for the offline policy, delivery and event checks. Run the demo for the full contract exercise. The local results cover the pinned test contracts. SIC describes its contracts as unaudited.
