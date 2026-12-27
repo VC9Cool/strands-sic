@@ -139,8 +139,12 @@ def run(settings, poster, worker, treasury, rpc):
         assigned = result(analyst.tool.sic_read_task(taskId=second["taskId"]))
         require(assigned["statusName"] == "Assigned" and assigned["worker"].lower() == worker.address.lower()
                 and balances(rpc, token, holders)[3] == 120_003, "Assignment failed")
-        rpc("evm_increaseTime", [3601])
+        # The MCP server uses wall time for the deadline. Anvil's clock can lag it.
+        deadline = int(assigned["deadline"])
+        rpc("evm_setNextBlockTimestamp", [deadline + 1])
         rpc("evm_mine")
+        require(int(rpc("eth_getBlockByNumber", ["latest", False])["timestamp"], 16) > deadline,
+                "Local block has not passed the refund deadline")
         refund = result(buyer.tool.sic_refund(taskId=second["taskId"]))
         require(refund["status"] == "Refunded" and balances(rpc, token, holders) == after,
                 "Refund changed either the fee or the worker payout")

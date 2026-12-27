@@ -7,6 +7,7 @@ import re
 import shutil
 import socket
 import subprocess
+import sys
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -41,7 +42,7 @@ def checkout(path, repository, rev):
 def prepare():
     if not (ROOT / "node_modules").exists():
         subprocess.run([shutil.which("npm"), "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
-                       cwd=ROOT, check=True)
+                       cwd=ROOT, check=True, stdout=sys.stderr)
     source = ROOT / ".lab" / SIC_REV
     checkout(source, "siccfo/sic-escrow", SIC_REV)
     lock = json.loads((source / "foundry.lock").read_text())
@@ -107,7 +108,14 @@ def chain(source):
             mint = "0x" + keccak(text="mint(address,uint256)")[:4].hex() + poster.address[2:].zfill(64)
             tx = rpc("eth_sendTransaction", [{"from": rpc("eth_accounts")[0], "to": token,
                                               "data": mint + f"{1_000_000:064x}"}])
-            require(int(rpc("eth_getTransactionReceipt", [tx])["status"], 16) == 1, "Mock mint failed")
+            for _ in range(100):
+                receipt = rpc("eth_getTransactionReceipt", [tx])
+                if receipt is not None:
+                    break
+                time.sleep(0.1)
+            else:
+                raise RuntimeError("Timed out waiting for the mock mint receipt")
+            require(int(receipt["status"], 16) == 1, "Mock mint failed")
             yield dict(rpc_url=url, escrow=escrow, usdc=token), poster, worker, labels["FEE_RECIPIENT"], rpc
         finally:
             if node.poll() is None:

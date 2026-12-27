@@ -12,6 +12,8 @@ Clone this repository, then run the following command from its root. You need Py
 uv run --locked demo.py --local-write
 ```
 
+Compare standard output with [demo-output.txt](demo-output.txt). Installation messages go to standard error, including on the first run.
+
 The first run downloads locked Python and npm dependencies, the [pinned SIC source](https://github.com/siccfo/sic-escrow/tree/834b12def092c0008672f57defca35391e0a1e04), the two revisions in its `foundry.lock` and Solidity 0.8.26. It uses the npm builds of Forge and Anvil 1.7.1. The demo starts a fresh Anvil on a free loopback port, runs SIC's unmodified `script/DeployLocal.s.sol` and mints one extra mock USDC to a disposable poster. It stops Anvil on exit. The dependency checkouts stay in `.lab`.
 
 The command deliberately requires `--local-write`. All transfers use MockUSDC on chain 31337. The demo uses Strands' direct `agent.tool` interface with model calls disabled, so the same work order runs without a model provider. Each agent gets a separate stdio session and a distinct ephemeral account. No private key is passed on the command line. The public board is for reference only.
