@@ -32,7 +32,7 @@ The command deliberately requires `--local-write`. All transfers use MockUSDC on
 
 ## Attach the tools to your own Strands agent
 
-The upstream launch command is `npx -y sic-escrow-mcp`. This adapter runs the local copy of that server pinned to 0.1.0 in `package-lock.json`. Run `npm ci --ignore-scripts` if you have not already run the demo.
+The upstream launch command is `npx -y sic-escrow-mcp`. This adapter runs the local copy pinned to 0.1.2 in `package-lock.json`, with Zod 4.6.7. The npm override pins viem’s WebSocket dependency to `ws` 8.23.4. Run `npm ci --ignore-scripts` to refresh an earlier installation or install the server without running the demo.
 
 ```python
 from strands import Agent

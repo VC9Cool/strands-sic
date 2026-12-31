@@ -5,10 +5,15 @@
   "license": "MIT",
   "description": "Pinned SIC server and local Foundry tools for the Strands demo",
   "dependencies": {
-    "sic-escrow-mcp": "0.1.0"
+    "sic-escrow-mcp": "0.1.2"
   },
   "devDependencies": {
     "@foundry-rs/anvil": "1.7.1",
     "@foundry-rs/forge": "1.7.1"
+  },
+  "overrides": {
+    "viem": {
+      "ws": "8.23.4"
+    }
   }
 }

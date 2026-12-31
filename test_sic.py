@@ -53,7 +53,8 @@ class Policy(unittest.TestCase):
         post.return_value.json.return_value = {"result": "0x7a69"}
         session = client.return_value.__enter__.return_value
         self.assertTrue(WRITE["poster"].isdisjoint(WRITE["worker"]))
-        with patch.dict(os.environ, SIC_MAINNET="true", SIC_PRIVATE_KEY="ignored", SIC_MCP_ALLOW_WRITES="true"):
+        with patch.dict(os.environ, SIC_MAINNET="true", SIC_PRIVATE_KEY="ignored",
+                        PRIVATE_KEY="ignored", SIC_MCP_ALLOW_WRITES="true"):
             for role, writes in [("poster", False), ("poster", True), ("worker", True)]:
                 names = READ | (WRITE[role] if writes else set())
                 session.list_tools_sync.return_value = [SimpleNamespace(tool_name=n) for n in names]
@@ -64,6 +65,7 @@ class Policy(unittest.TestCase):
                     self.assertEqual(env["SIC_MAINNET"], "false")
                     self.assertEqual(env["SIC_MCP_ALLOW_WRITES"], str(writes).lower())
                     self.assertTrue(env.get("SIC_PRIVATE_KEY") == key)
+                    self.assertNotIn("PRIVATE_KEY", env)
                     self.assertEqual(set(client.call_args.kwargs["tool_filters"]["allowed"]), names)
                     self.assertNotIn("sic_resolve", names)
             with self.assertRaises(RuntimeError), sic_tools(role="poster", **LOCAL):
